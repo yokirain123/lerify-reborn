@@ -1,42 +1,47 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+.player-center {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  min-width: 320px;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+.player-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.74);
+  background: rgba(255, 255, 255, 0.08);
+  transition: 160ms ease;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+.icon-button:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
 }
 
-.card {
-  padding: 2em;
+.progress-row {
+  display: grid;
+  grid-template-columns: 42px minmax(220px, 420px) 42px;
+  align-items: center;
+  gap: 10px;
 }
 
-.read-the-docs {
-  color: #888;
+.progress-row span {
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-input {
+  width: 100%;
+  accent-color: #88b4fc;
 }
