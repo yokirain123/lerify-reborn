@@ -1,24 +1,19 @@
-import { ipcRenderer, contextBridge } from 'electron'
+import { contextBridge, ipcRenderer } from "electron";
 
-// --------- Expose some API to the Renderer process ---------
-contextBridge.exposeInMainWorld('ipcRenderer', {
-  on(...args: Parameters<typeof ipcRenderer.on>) {
-    const [channel, listener] = args
-    return ipcRenderer.on(channel, (event, ...args) => listener(event, ...args))
-  },
-  off(...args: Parameters<typeof ipcRenderer.off>) {
-    const [channel, ...omit] = args
-    return ipcRenderer.off(channel, ...omit)
-  },
-  send(...args: Parameters<typeof ipcRenderer.send>) {
-    const [channel, ...omit] = args
-    return ipcRenderer.send(channel, ...omit)
-  },
-  invoke(...args: Parameters<typeof ipcRenderer.invoke>) {
-    const [channel, ...omit] = args
-    return ipcRenderer.invoke(channel, ...omit)
-  },
+contextBridge.exposeInMainWorld("ytBridge", {
+  search: (query: string, limit?: number) =>
+    ipcRenderer.invoke("yt-search", query, limit),
 
-  // You can expose other APTs you need here.
-  // ...
-})
+  searchCatalog: (query: string) =>
+    ipcRenderer.invoke("catalog-search", query),
+
+  resolve: (videoId: string) =>
+    ipcRenderer.invoke("yt-resolve", videoId),
+
+  albumTracks: (payload: {
+    releaseGroupId: string;
+    fallbackAlbumTitle?: string;
+    fallbackArtistName?: string;
+    fallbackCoverUrl?: string;
+  }) => ipcRenderer.invoke("album-tracks", payload),
+});

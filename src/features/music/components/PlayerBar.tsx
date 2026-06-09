@@ -12,12 +12,17 @@ function formatTime(seconds: number) {
   return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
 }
 
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
+
 export function PlayerBar() {
   const currentTrack = usePlayerStore((state) => state.currentTrack);
   const isPlaying = usePlayerStore((state) => state.isPlaying);
   const volume = usePlayerStore((state) => state.volume);
   const currentTime = usePlayerStore((state) => state.currentTime);
   const duration = usePlayerStore((state) => state.duration);
+
   const togglePlay = usePlayerStore((state) => state.togglePlay);
   const nextTrack = usePlayerStore((state) => state.nextTrack);
   const previousTrack = usePlayerStore((state) => state.previousTrack);
@@ -32,14 +37,17 @@ export function PlayerBar() {
     );
   }
 
-  const progress = duration > 0 ? currentTime / duration : 0;
+  const progress = duration > 0 ? clamp(currentTime / duration, 0, 1) : 0;
 
   function handleSeek(value: number) {
+    if (!duration || !Number.isFinite(duration)) return;
+
     const audio = document.querySelector("audio");
 
-    if (!audio || !duration) return;
+    if (!audio) return;
 
-    const nextTime = value * duration;
+    const nextTime = clamp(value, 0, 1) * duration;
+
     audio.currentTime = nextTime;
     setCurrentTime(nextTime);
   }
@@ -50,36 +58,52 @@ export function PlayerBar() {
         <img
           src={currentTrack.coverUrl}
           alt={currentTrack.title}
-          className="h-[52px] w-[52px] rounded-2xl object-cover"
+          className="h-[100px] w-[100px] rounded-2xl object-cover"
+          onError={(event) => {
+            event.currentTarget.src = "/fallback-cover.png";
+          }}
         />
 
         <div className="grid min-w-0 gap-1">
           <strong className="truncate">{currentTrack.title}</strong>
+
           <span className="truncate text-sm text-white/50">
             {currentTrack.artist}
           </span>
+
+          {currentTrack.album && (
+            <span className="truncate text-xs text-white/35">
+              {currentTrack.album}
+            </span>
+          )}
         </div>
       </div>
 
       <div className="grid min-w-[320px] justify-items-center gap-2">
         <div className="flex items-center gap-2.5">
           <button
+            type="button"
             className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white/75 transition hover:bg-white/15 hover:text-white"
             onClick={previousTrack}
+            aria-label="Previous track"
           >
             <SkipBack size={18} />
           </button>
 
           <button
-            className="grid h-[52px] w-[52px] place-items-center rounded-full bg-white text-[#08080a]"
+            type="button"
+            className="grid h-[52px] w-[52px] place-items-center rounded-full bg-white text-[#08080a] transition hover:scale-105"
             onClick={togglePlay}
+            aria-label={isPlaying ? "Pause" : "Play"}
           >
             {isPlaying ? <Pause size={22} /> : <Play size={22} />}
           </button>
 
           <button
+            type="button"
             className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white/75 transition hover:bg-white/15 hover:text-white"
             onClick={nextTrack}
+            aria-label="Next track"
           >
             <SkipForward size={18} />
           </button>
@@ -98,6 +122,7 @@ export function PlayerBar() {
             step="0.001"
             value={progress}
             onChange={(event) => handleSeek(Number(event.target.value))}
+            aria-label="Seek"
           />
 
           <span className="text-xs tabular-nums text-white/40">
@@ -117,6 +142,7 @@ export function PlayerBar() {
           step="0.01"
           value={volume}
           onChange={(event) => setVolume(Number(event.target.value))}
+          aria-label="Volume"
         />
       </div>
     </footer>
